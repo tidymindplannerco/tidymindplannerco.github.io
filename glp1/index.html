@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6f62">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GLP-1 Tracker">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>GLP-1 Tracker — TidyMind</title>
+<style>
+:root{
+  --bg:#f6f4ef;--card:#ffffff;--ink:#1f2b28;--muted:#6b7a76;--line:#e4e0d6;
+  --brand:#2f6f62;--brand2:#e9f2ef;--accent:#d9825b;--accent2:#fbeee7;
+  --good:#3f8f5a;--warn:#c9862b;--bad:#b9534a;--r:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{max-width:960px;margin:0 auto;padding:16px 16px 96px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 16px}
+header h1{font-size:20px;margin:0;letter-spacing:.2px}
+header h1 span{color:var(--brand)}
+.sub{color:var(--muted);font-size:13px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs .in{display:flex;max-width:960px;width:100%;overflow-x:auto}
+nav.tabs button{flex:1;min-width:0;border:0;background:none;padding:10px 4px 9px;font-size:11.5px;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button.on{color:var(--brand);font-weight:600}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:640px){.g3,.g4{grid-template-columns:repeat(2,1fr)}.g2:not(.keep){grid-template-columns:minmax(0,1fr)}}
+.grid>*{min-width:0}
+header .btn{white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card h2{font-size:15px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.stat .k{font-size:12px;color:var(--muted)}
+.stat .v{font-size:24px;font-weight:700;margin-top:2px}
+.stat .v small{font-size:13px;font-weight:500;color:var(--muted)}
+.hero{background:linear-gradient(135deg,#2f6f62,#3f8a79);color:#fff;border:0}
+.hero .k{color:#d6ebe5}.hero .v small{color:#d6ebe5}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+input,select,textarea{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:#fff}
+textarea{min-height:70px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand2);border-color:var(--brand)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}
+.btn{border:0;background:var(--brand);color:#fff;padding:10px 16px;border-radius:10px;cursor:pointer;font-weight:600}
+.btn.ghost{background:var(--brand2);color:var(--brand)}
+.btn.warn{background:var(--accent2);color:var(--bad)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;background:var(--brand2);color:var(--brand)}
+.pill.o{background:var(--accent2);color:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600}
+td .x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:16px}
+.empty{color:var(--muted);text-align:center;padding:18px;font-size:14px}
+.bar{height:10px;background:var(--brand2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brand);border-radius:99px}
+.bar.o i{background:var(--accent)}
+.sites{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.site{border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;font-size:12px;cursor:pointer;background:#fff}
+.site b{display:block;font-size:13px}
+.site.sug{border:2px solid var(--good);background:#eef7f1}
+.site.sel{background:var(--brand);color:#fff;border-color:var(--brand)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 10px;font-size:13px;cursor:pointer;user-select:none}
+.chip[data-l="1"]{background:#fff6e5;border-color:#f0d49b}
+.chip[data-l="2"]{background:#fde9df;border-color:#efb497}
+.chip[data-l="3"]{background:#f9d8d4;border-color:#dc8a80}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.quick button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 9px;font-size:12.5px;cursor:pointer}
+.hide{display:none!important}
+.note{font-size:12px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+svg.chart{width:100%;height:auto;display:block}
+.ladder{display:flex;flex-direction:column;gap:6px}
+.step{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.step.cur{border-color:var(--brand);background:var(--brand2)}
+.step .d{font-weight:700;min-width:64px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.step.cur .dot{background:var(--brand)}
+.step.done .dot{background:var(--good)}
+.disc{font-size:11.5px;color:var(--muted);text-align:center;margin-top:20px}
+#report{background:#fff}
+@media print{
+  body{background:#fff}
+  nav.tabs,header,.noprint,.toast{display:none!important}
+  .app{padding:0;max-width:none}
+  section{display:none!important}
+  section#s-report{display:block!important}
+  .card{border:1px solid #ccc;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div>
+    <h1>GLP-1 <span>Tracker</span></h1>
+    <div class="sub" id="hdrSub">Your weekly shot, food &amp; progress companion</div>
+  </div>
+  <button class="btn ghost sm noprint" onclick="go('settings')">⚙ Settings</button>
+</header>
+
+<!-- DASHBOARD -->
+<section id="s-home">
+  <div class="grid g2 keep" style="margin-bottom:12px">
+    <div class="card hero stat">
+      <div class="k">Next shot</div>
+      <div class="v" id="dNext">—</div>
+      <div class="k" id="dNextSub" style="margin-top:4px">Log your first shot to start the countdown</div>
+    </div>
+    <div class="card stat">
+      <div class="k">Suggested injection site</div>
+      <div class="v" id="dSite" style="font-size:20px">—</div>
+      <div class="k" id="dSiteSub">Based on your rotation history</div>
+    </div>
+  </div>
+  <div class="grid g4" style="margin-bottom:12px">
+    <div class="card stat"><div class="k">Current weight</div><div class="v" id="dW">—</div></div>
+    <div class="card stat"><div class="k">Total lost</div><div class="v" id="dLost">—</div></div>
+    <div class="card stat"><div class="k">To goal</div><div class="v" id="dGoal">—</div></div>
+    <div class="card stat"><div class="k">Current dose</div><div class="v" id="dDose">—</div></div>
+  </div>
+  <div class="card" style="margin-bottom:12px">
+    <h2>Weight trend <span class="pill" id="dTrendPill">—</span></h2>
+    <div id="chartW"></div>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <h2>Today <span class="note" id="dTodayDate"></span></h2>
+      <div style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><span>Protein</span><span id="tP" class="note"></span></div><div class="bar"><i id="tPb"></i></div></div>
+      <div style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><span>Water</span><span id="tWa" class="note"></span></div><div class="bar"><i id="tWab"></i></div></div>
+      <div><div class="row" style="justify-content:space-between"><span>Fiber</span><span id="tF" class="note"></span></div><div class="bar o"><i id="tFb"></i></div></div>
+      <button class="btn" style="margin-top:14px;width:100%" onclick="go('daily')">+ Log today</button>
+    </div>
+    <div class="card">
+      <h2>Last 7 days</h2>
+      <table><tbody id="d7"></tbody></table>
+    </div>
+  </div>
+</section>
+
+<!-- SHOTS -->
+<section id="s-shots" class="hide">
+  <div class="card" style="margin-bottom:12px">
+    <h2>Log a shot</h2>
+    <div class="row">
+      <div><label>Date</label><input type="date" id="shDate"></div>
+      <div><label>Time</label><input type="time" id="shTime"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div><label>Medication</label><input id="shMed" list="medList" placeholder="e.g. Semaglutide"></div>
+      <div><label>Dose (mg)</label><input id="shDose" type="number" step="0.05" min="0" placeholder="0.25"></div>
+    </div>
+    <datalist id="medList"><option>Semaglutide</option><option>Tirzepatide</option><option>Liraglutide</option><option>Compounded semaglutide</option><option>Compounded tirzepatide</option><option>Other</option></datalist>
+    <label style="margin-top:12px">Injection site <span class="pill" style="margin-left:6px">green = suggested next</span></label>
+    <div class="sites" id="siteGrid"></div>
+    <div style="margin-top:10px"><label>Notes (how you felt, pen/vial, anything to remember)</label><textarea id="shNote"></textarea></div>
+    <div class="row" style="margin-top:12px"><button class="btn" onclick="saveShot()">Save shot</button></div>
+  </div>
+  <div class="card" style="margin-bottom:12px">
+    <h2>Dose ladder <button class="btn ghost sm" onclick="addStep()">+ Add step</button></h2>
+    <p class="note" style="margin-top:0">Write down the dose schedule your prescriber gave you. The app highlights where you are.</p>
+    <div class="ladder" id="ladder"></div>
+  </div>
+  <div class="card">
+    <h2>Shot history <span class="pill" id="shCount">0</span></h2>
+    <table><thead><tr><th>Date</th><th>Medication</th><th>Dose</th><th>Site</th><th></th></tr></thead><tbody id="shList"></tbody></table>
+  </div>
+</section>
+
+<!-- DAILY -->
+<section id="s-daily" class="hide">
+  <div class="card" style="margin-bottom:12px">
+    <h2>Daily log</h2>
+    <div class="row"><div><label>Date</label><input type="date" id="dyDate" onchange="loadDay()"></div><div><label>Mood / energy</label><select id="dyMood"><option value="">—</option><option>😄 Great</option><option>🙂 Good</option><option>😐 Okay</option><option>😕 Low</option><option>😣 Rough</option></select></div></div>
+    <div class="row" style="margin-top:10px">
+      <div><label>Protein (g)</label><input type="number" id="dyP" min="0"><div class="quick"><button onclick="bump('dyP',10)">+10</button><button onclick="bump('dyP',20)">+20</button><button onclick="bump('dyP',30)">+30</button></div></div>
+      <div><label>Water (<span class="uW">oz</span>)</label><input type="number" id="dyWa" min="0"><div class="quick"><button onclick="bump('dyWa',S().unitW==='oz'?8:250)">+1 glass</button><button onclick="bump('dyWa',S().unitW==='oz'?16:500)">+1 bottle</button></div></div>
+      <div><label>Fiber (g)</label><input type="number" id="dyF" min="0"><div class="quick"><button onclick="bump('dyF',3)">+3</button><button onclick="bump('dyF',5)">+5</button></div></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div><label>Meals / snacks eaten</label><input type="number" id="dyMeals" min="0"></div>
+      <div><label>Movement (minutes)</label><input type="number" id="dyMove" min="0"></div>
+      <div><label>Sleep (hours)</label><input type="number" id="dySleep" min="0" step="0.5"></div>
+    </div>
+    <label style="margin-top:12px">Side effects — tap to cycle: none → mild → moderate → strong</label>
+    <div class="chips" id="sfx"></div>
+    <div style="margin-top:10px"><label>Food notes / what I ate</label><textarea id="dyNote"></textarea></div>
+    <div class="row" style="margin-top:12px"><button class="btn" onclick="saveDay()">Save day</button></div>
+  </div>
+  <div class="card">
+    <h2>Protein last 14 days</h2>
+    <div id="chartP"></div>
+  </div>
+</section>
+
+<!-- BODY -->
+<section id="s-body" class="hide">
+  <div class="card" style="margin-bottom:12px">
+    <h2>Weigh-in &amp; measurements</h2>
+    <div class="row">
+      <div><label>Date</label><input type="date" id="bDate"></div>
+      <div><label>Weight (<span class="uM">lb</span>)</label><input type="number" step="0.1" id="bW"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div><label>Waist (<span class="uL">in</span>)</label><input type="number" step="0.1" id="bWaist"></div>
+      <div><label>Hips</label><input type="number" step="0.1" id="bHips"></div>
+      <div><label>Chest</label><input type="number" step="0.1" id="bChest"></div>
+      <div><label>Arm</label><input type="number" step="0.1" id="bArm"></div>
+      <div><label>Thigh</label><input type="number" step="0.1" id="bThigh"></div>
+    </div>
+    <div style="margin-top:10px"><label>Non-scale victory (clothes fit, energy, stairs…)</label><input id="bNsv"></div>
+    <div class="row" style="margin-top:12px"><button class="btn" onclick="saveBody()">Save weigh-in</button></div>
+  </div>
+  <div class="card" style="margin-bottom:12px">
+    <h2>Milestones</h2>
+    <div class="chips" id="miles"></div>
+  </div>
+  <div class="card">
+    <h2>History</h2>
+    <table><thead><tr><th>Date</th><th>Weight</th><th>Change</th><th>Waist</th><th>Victory</th><th></th></tr></thead><tbody id="bList"></tbody></table>
+  </div>
+</section>
+
+<!-- SUPPLY -->
+<section id="s-supply" class="hide">
+  <div class="card" style="margin-bottom:12px">
+    <h2>Supply &amp; refills</h2>
+    <div class="row">
+      <div><label>Doses left on hand</label><input type="number" id="suLeft" min="0"></div>
+      <div><label>Next refill / order date</label><input type="date" id="suRefill"></div>
+      <div><label>Cost per month</label><input type="number" id="suCost" min="0" step="0.01"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div><label>Pharmacy / provider</label><input id="suPharm"></div>
+      <div><label>Prescription / order notes</label><input id="suNote"></div>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="btn" onclick="saveSupply()">Save</button></div>
+    <p class="note" id="suInfo"></p>
+  </div>
+  <div class="card">
+    <h2>Questions for my next appointment</h2>
+    <textarea id="qs" style="min-height:140px" placeholder="Write questions as they come up during the week…"></textarea>
+    <div class="row" style="margin-top:12px"><button class="btn" onclick="saveQs()">Save questions</button></div>
+  </div>
+</section>
+
+<!-- REPORT -->
+<section id="s-report" class="hide">
+  <div class="card noprint" style="margin-bottom:12px">
+    <h2>Appointment summary</h2>
+    <p class="note" style="margin-top:0">A one-page summary of your shots, weight and side effects to bring to your appointment. Print it or save it as PDF.</p>
+    <div class="row"><div><label>Period</label><select id="rWeeks" onchange="renderReport()"><option value="4">Last 4 weeks</option><option value="8" selected>Last 8 weeks</option><option value="12">Last 12 weeks</option><option value="520">Everything</option></select></div></div>
+    <div class="row" style="margin-top:12px"><button class="btn" onclick="window.print()">🖨 Print / Save as PDF</button></div>
+  </div>
+  <div id="report"></div>
+</section>
+
+<!-- SETTINGS -->
+<section id="s-settings" class="hide">
+  <div class="card" style="margin-bottom:12px">
+    <h2>My profile &amp; goals</h2>
+    <div class="row">
+      <div><label>Name (optional)</label><input id="stName"></div>
+      <div><label>Start date</label><input type="date" id="stStart"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div><label>Start weight</label><input type="number" step="0.1" id="stStartW"></div>
+      <div><label>Goal weight</label><input type="number" step="0.1" id="stGoalW"></div>
+      <div><label>Days between shots</label><input type="number" id="stEvery" min="1"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div><label>Daily protein goal (g)</label><input type="number" id="stP"></div>
+      <div><label>Daily water goal</label><input type="number" id="stWa"></div>
+      <div><label>Daily fiber goal (g)</label><input type="number" id="stF"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div><label>Weight unit</label><select id="stUM"><option value="lb">lb</option><option value="kg">kg</option></select></div>
+      <div><label>Water unit</label><select id="stUW"><option value="oz">oz</option><option value="ml">ml</option></select></div>
+      <div><label>Length unit</label><select id="stUL"><option value="in">in</option><option value="cm">cm</option></select></div>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="btn" onclick="saveSettings()">Save settings</button></div>
+  </div>
+  <div class="card" style="margin-bottom:12px">
+    <h2>Backup &amp; move to another device</h2>
+    <p class="note" style="margin-top:0">Your data is saved privately in this browser on this device — nothing is uploaded anywhere. Download a backup now and then, and use it to move your data to a new phone or computer.</p>
+    <div class="row"><button class="btn ghost" onclick="exportData()">⬇ Download backup</button><button class="btn ghost" onclick="document.getElementById('imp').click()">⬆ Restore backup</button></div>
+    <input type="file" id="imp" accept=".json,application/json" class="hide" onchange="importData(event)">
+  </div>
+  <div class="card">
+    <h2>Start over</h2>
+    <p class="note" style="margin-top:0">Erases everything in this app on this device. Download a backup first if you might want it back.</p>
+    <button class="btn warn" onclick="wipe()">Erase all data</button>
+  </div>
+  <p class="disc">This tracker is a personal organizing tool, not medical advice. Always follow your healthcare provider's instructions for dosing, injection technique and side effects.</p>
+</section>
+
+<p class="disc noprint" id="discHome">Personal organizing tool — not medical advice. Follow your prescriber's instructions.</p>
+</div>
+
+<nav class="tabs noprint"><div class="in">
+  <button data-t="home" class="on" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+  <button data-t="shots" onclick="go('shots')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2l4 4M17 7l-9 9-3 1 1-3 9-9M14 4l6 6M3 21l3-3"/></svg>Shots</button>
+  <button data-t="daily" onclick="go('daily')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4zM4 9h16M9 4v16"/></svg>Daily</button>
+  <button data-t="body" onclick="go('body')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Progress</button>
+  <button data-t="supply" onclick="go('supply')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3"/></svg>Supply</button>
+  <button data-t="report" onclick="go('report')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8"/></svg>Report</button>
+</div></nav>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY='tidymind_glp1_v1';
+const SITES=[
+ {id:'abdL',n:'Belly',s:'left'},{id:'abdR',n:'Belly',s:'right'},
+ {id:'abdLL',n:'Lower belly',s:'left'},{id:'abdLR',n:'Lower belly',s:'right'},
+ {id:'thL',n:'Thigh',s:'left'},{id:'thR',n:'Thigh',s:'right'},
+ {id:'arL',n:'Upper arm',s:'left'},{id:'arR',n:'Upper arm',s:'right'}];
+const SFX=['Nausea','Vomiting','Constipation','Diarrhea','Heartburn','Burping','Bloating','Fatigue','Headache','Dizziness','Low appetite','Food noise','Injection site'];
+const LV=['','mild','moderate','strong'];
+let DB=load();
+function blank(){return{settings:{name:'',start:'',startW:'',goalW:'',every:7,p:100,wa:64,f:25,unitM:'lb',unitW:'oz',unitL:'in'},shots:[],days:{},body:[],ladder:[],supply:{},qs:''}}
+let NOSTORE=false;
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.settings)return Object.assign(blank(),d)}catch(e){NOSTORE=true}return blank()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){if(!NOSTORE){NOSTORE=true;storeWarn()}}}
+function storeWarn(){const b=document.createElement('div');b.className='card noprint';b.style.cssText='background:#fde9df;border-color:#efb497;margin-bottom:12px';b.innerHTML='<b>Heads up:</b> this browser view can’t save data. Open the file in Safari, Chrome or Edge (not a preview window) so your entries are kept. Use Settings → Download backup to keep a copy.';document.querySelector('.app').insertBefore(b,document.querySelector('section'))}
+function S(){return DB.settings}
+const $=id=>document.getElementById(id);
+const today=()=>iso(new Date());
+function iso(d){const z=new Date(d.getTime()-d.getTimezoneOffset()*60000);return z.toISOString().slice(0,10)}
+function pd(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
+function fmt(s,opt){if(!s)return'—';return pd(s).toLocaleDateString(undefined,opt||{month:'short',day:'numeric'})}
+function addDays(s,n){const d=pd(s);d.setDate(d.getDate()+n);return iso(d)}
+function diffDays(a,b){return Math.round((pd(a)-pd(b))/864e5)}
+function num(v){const n=parseFloat(v);return isNaN(n)?null:n}
+function r1(n){return Math.round(n*10)/10}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1800)}
+function siteName(id){const s=SITES.find(x=>x.id===id);return s?`${s.n} (${s.s})`:'—'}
+
+function go(t){
+  document.querySelectorAll('section').forEach(s=>s.classList.add('hide'));
+  $('s-'+t).classList.remove('hide');
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  $('discHome').classList.toggle('hide',t==='settings');
+  ({home:renderHome,shots:renderShots,daily:renderDaily,body:renderBody,supply:renderSupply,report:renderReport,settings:renderSettings})[t]();
+  window.scrollTo(0,0);
+}
+function units(){document.querySelectorAll('.uM').forEach(e=>e.textContent=S().unitM);document.querySelectorAll('.uW').forEach(e=>e.textContent=S().unitW);document.querySelectorAll('.uL').forEach(e=>e.textContent=S().unitL)}
+
+/* ---------- shots ---------- */
+function sortedShots(){return [...DB.shots].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))}
+function lastShot(){const s=sortedShots();return s[s.length-1]}
+function suggestSite(){
+  const last={};sortedShots().forEach((s,i)=>{if(s.site)last[s.site]=i});
+  let best=SITES[0].id,bi=Infinity;
+  SITES.forEach(s=>{const v=last[s.id]===undefined?-1:last[s.id];if(v<bi){bi=v;best=s.id}});
+  return best;
+}
+let selSite=null;
+function renderShots(){
+  $('shDate').value=$('shDate').value||today();
+  if(!$('shTime').value){const n=new Date();$('shTime').value=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')}
+  const ls=lastShot();
+  if(ls&&!$('shMed').value)$('shMed').value=ls.med||'';
+  if(ls&&!$('shDose').value)$('shDose').value=ls.dose??'';
+  const sug=suggestSite();if(!selSite)selSite=sug;
+  $('siteGrid').innerHTML=SITES.map(s=>`<div class="site ${s.id===sug?'sug':''} ${s.id===selSite?'sel':''}" onclick="selSite='${s.id}';renderShots()"><b>${s.n}</b>${s.s}</div>`).join('');
+  const sh=sortedShots().reverse();
+  $('shCount').textContent=sh.length;
+  $('shList').innerHTML=sh.length?sh.map(s=>`<tr><td>${fmt(s.date,{month:'short',day:'numeric',year:'2-digit'})}<div class="note">${esc(s.time||'')}</div></td><td>${esc(s.med)}</td><td>${s.dose??''} mg</td><td>${siteName(s.site)}${s.note?`<div class="note">${esc(s.note)}</div>`:''}</td><td><button class="x" title="Delete" onclick="delShot('${s.id}')">×</button></td></tr>`).join(''):`<tr><td colspan="5" class="empty">No shots logged yet.</td></tr>`;
+  renderLadder();
+}
+function saveShot(){
+  const date=$('shDate').value;if(!date)return toast('Pick a date');
+  DB.shots.push({id:Date.now().toString(36),date,time:$('shTime').value,med:$('shMed').value.trim(),dose:num($('shDose').value),site:selSite,note:$('shNote').value.trim()});
+  save();$('shNote').value='';selSite=null;toast('Shot saved ✓');renderShots();
+}
+function delShot(id){if(!confirmSoft())return;DB.shots=DB.shots.filter(s=>s.id!==id);save();renderShots()}
+function confirmSoft(){return window.confirm?confirm('Delete this entry?'):true}
+function currentStep(){
+  const t=today();let cur=-1;
+  DB.ladder.forEach((s,i)=>{if(s.from&&s.from<=t)cur=i});
+  return cur;
+}
+function renderLadder(){
+  const cur=currentStep();
+  $('ladder').innerHTML=DB.ladder.length?DB.ladder.map((s,i)=>`<div class="step ${i===cur?'cur':''} ${i<cur?'done':''}"><span class="dot"></span><input style="max-width:90px" type="number" step="0.05" value="${s.dose??''}" placeholder="mg" onchange="DB.ladder[${i}].dose=num(this.value);save()"><span class="note">mg from</span><input type="date" style="max-width:170px" value="${s.from||''}" onchange="DB.ladder[${i}].from=this.value;save();renderLadder()"><button class="x" style="border:0;background:none;cursor:pointer;margin-left:auto" onclick="DB.ladder.splice(${i},1);save();renderLadder()">×</button></div>`).join(''):`<div class="empty">No steps yet. Tap “+ Add step”.</div>`;
+}
+function addStep(){const l=DB.ladder[DB.ladder.length-1];DB.ladder.push({dose:null,from:l&&l.from?addDays(l.from,28):today()});save();renderLadder()}
+
+/* ---------- daily ---------- */
+let sfxState={};
+function renderDaily(){units();if(!$('dyDate').value)$('dyDate').value=today();loadDay();chartProtein()}
+function loadDay(){
+  const d=DB.days[$('dyDate').value]||{};
+  $('dyP').value=d.p??'';$('dyWa').value=d.wa??'';$('dyF').value=d.f??'';$('dyMeals').value=d.meals??'';$('dyMove').value=d.move??'';$('dySleep').value=d.sleep??'';$('dyMood').value=d.mood||'';$('dyNote').value=d.note||'';
+  sfxState=Object.assign({},d.sfx||{});drawSfx();
+}
+function drawSfx(){$('sfx').innerHTML=SFX.map(n=>{const l=sfxState[n]||0;return `<span class="chip" data-l="${l}" onclick="cyc('${n}')">${n}${l?` · ${LV[l]}`:''}</span>`}).join('')}
+function cyc(n){sfxState[n]=((sfxState[n]||0)+1)%4;if(!sfxState[n])delete sfxState[n];drawSfx()}
+function bump(id,n){$(id).value=(num($(id).value)||0)+n}
+function saveDay(){
+  const k=$('dyDate').value;if(!k)return;
+  DB.days[k]={p:num($('dyP').value),wa:num($('dyWa').value),f:num($('dyF').value),meals:num($('dyMeals').value),move:num($('dyMove').value),sleep:num($('dySleep').value),mood:$('dyMood').value,note:$('dyNote').value.trim(),sfx:sfxState};
+  save();toast('Day saved ✓');chartProtein();
+}
+
+/* ---------- body ---------- */
+function sortedBody(){return [...DB.body].sort((a,b)=>a.date.localeCompare(b.date))}
+function renderBody(){
+  units();if(!$('bDate').value)$('bDate').value=today();
+  const b=sortedBody();const u=S().unitM;
+  $('bList').innerHTML=b.length?[...b].reverse().map((x,i,arr)=>{const prev=arr[i+1];const ch=prev&&x.w!=null&&prev.w!=null?r1(x.w-prev.w):null;return `<tr><td>${fmt(x.date,{month:'short',day:'numeric',year:'2-digit'})}</td><td>${x.w??'—'} ${x.w!=null?u:''}</td><td style="color:${ch==null?'':ch<=0?'var(--good)':'var(--bad)'}">${ch==null?'':(ch>0?'+':'')+ch}</td><td>${x.waist??''}</td><td class="note">${esc(x.nsv||'')}</td><td><button class="x" onclick="delBody('${x.id}')">×</button></td></tr>`}).join(''):`<tr><td colspan="6" class="empty">No weigh-ins yet.</td></tr>`;
+  const lost=totalLost();const step=u==='kg'?5:10;const ms=[];for(let i=step;i<=(u==='kg'?60:120);i+=step)ms.push(i);
+  $('miles').innerHTML=ms.map(m=>`<span class="chip" style="${lost>=m?'background:var(--brand);color:#fff;border-color:var(--brand)':''}">${lost>=m?'★ ':''}${m} ${u}</span>`).join('');
+}
+function saveBody(){
+  const date=$('bDate').value;if(!date)return;
+  DB.body=DB.body.filter(x=>x.date!==date);
+  DB.body.push({id:Date.now().toString(36),date,w:num($('bW').value),waist:num($('bWaist').value),hips:num($('bHips').value),chest:num($('bChest').value),arm:num($('bArm').value),thigh:num($('bThigh').value),nsv:$('bNsv').value.trim()});
+  if(!S().startW&&num($('bW').value)!=null){S().startW=num($('bW').value);if(!S().start)S().start=date}
+  save();['bW','bWaist','bHips','bChest','bArm','bThigh','bNsv'].forEach(i=>$(i).value='');toast('Weigh-in saved ✓');renderBody();
+}
+function delBody(id){if(!confirmSoft())return;DB.body=DB.body.filter(x=>x.id!==id);save();renderBody()}
+function curW(){const b=sortedBody().filter(x=>x.w!=null);return b.length?b[b.length-1].w:null}
+function startW(){if(num(S().startW)!=null)return num(S().startW);const b=sortedBody().filter(x=>x.w!=null);return b.length?b[0].w:null}
+function totalLost(){const s=startW(),c=curW();return s!=null&&c!=null?r1(s-c):0}
+
+/* ---------- supply ---------- */
+function renderSupply(){
+  const s=DB.supply;$('suLeft').value=s.left??'';$('suRefill').value=s.refill||'';$('suCost').value=s.cost??'';$('suPharm').value=s.pharm||'';$('suNote').value=s.note||'';$('qs').value=DB.qs||'';
+  let info='';
+  if(s.left!=null&&s.left!==''){const every=num(S().every)||7;const ls=lastShot();const base=ls?ls.date:today();const runOut=addDays(base,every*(s.left));info+=`At one dose every ${every} days, your supply lasts until about <b>${fmt(runOut,{month:'long',day:'numeric'})}</b>. `}
+  if(s.refill){const dd=diffDays(s.refill,today());info+=dd>=0?`Refill in <b>${dd} day${dd===1?'':'s'}</b>.`:`Refill date passed ${-dd} day(s) ago.`}
+  if(s.cost)info+=` Yearly cost at this rate: <b>${(s.cost*12).toLocaleString(undefined,{maximumFractionDigits:0})}</b>.`;
+  $('suInfo').innerHTML=info;
+}
+function saveSupply(){DB.supply={left:num($('suLeft').value),refill:$('suRefill').value,cost:num($('suCost').value),pharm:$('suPharm').value.trim(),note:$('suNote').value.trim()};save();toast('Saved ✓');renderSupply()}
+function saveQs(){DB.qs=$('qs').value;save();toast('Questions saved ✓')}
+
+/* ---------- home ---------- */
+function renderHome(){
+  const s=S();const u=s.unitM;
+  $('hdrSub').textContent=s.name?`Hi ${s.name} — one step at a time 💚`:'Your weekly shot, food & progress companion';
+  const ls=lastShot();
+  if(ls){const nx=addDays(ls.date,num(s.every)||7);const dd=diffDays(nx,today());
+    $('dNext').innerHTML=dd>1?`${dd} days <small>· ${fmt(nx,{weekday:'short',month:'short',day:'numeric'})}</small>`:dd===1?'Tomorrow':dd===0?'Today':`${-dd} day${dd===-1?'':'s'} late`;
+    $('dNextSub').textContent=`Last: ${fmt(ls.date,{weekday:'short',month:'short',day:'numeric'})} · ${ls.dose??''} mg · ${siteName(ls.site)}`;
+  }else{$('dNext').textContent='—';$('dNextSub').textContent='Log your first shot to start the countdown'}
+  $('dSite').textContent=siteName(suggestSite());
+  const c=curW();$('dW').innerHTML=c!=null?`${c} <small>${u}</small>`:'—';
+  const l=totalLost();$('dLost').innerHTML=c!=null?`${l} <small>${u}</small>`:'—';
+  const g=num(s.goalW);$('dGoal').innerHTML=g!=null&&c!=null?`${Math.max(0,r1(c-g))} <small>${u}</small>`:'—';
+  $('dDose').innerHTML=ls&&ls.dose!=null?`${ls.dose} <small>mg</small>`:'—';
+  chartWeight();
+  const t=DB.days[today()]||{};
+  $('dTodayDate').textContent=fmt(today(),{weekday:'long',month:'short',day:'numeric'});
+  setBar('tP','tPb',t.p,s.p,'g');setBar('tWa','tWab',t.wa,s.wa,s.unitW);setBar('tF','tFb',t.f,s.f,'g');
+  let rows='';for(let i=6;i>=0;i--){const k=addDays(today(),-i);const d=DB.days[k];const shot=DB.shots.some(x=>x.date===k);const se=d&&d.sfx?Object.keys(d.sfx).length:0;
+    rows+=`<tr><td>${fmt(k,{weekday:'short'})}</td><td>${shot?'<span class="pill">💉 shot</span>':''}</td><td>${d&&d.p!=null?d.p+' g protein':'<span class="note">—</span>'}</td><td>${se?`<span class="pill o">${se} side effect${se>1?'s':''}</span>`:''}</td></tr>`}
+  $('d7').innerHTML=rows;
+}
+function setBar(t,b,v,goal,u){v=v||0;goal=num(goal)||0;$(t).textContent=`${v} / ${goal||'—'} ${u}`;$(b).style.width=(goal?Math.min(100,v/goal*100):0)+'%'}
+
+/* ---------- charts ---------- */
+function lineChart(pts,opt){
+  if(pts.length<2)return `<div class="empty">${opt.empty}</div>`;
+  const W=640,H=200,P=32;const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  let y0=Math.min(...ys),y1=Math.max(...ys);if(opt.goal!=null){y0=Math.min(y0,opt.goal);y1=Math.max(y1,opt.goal)}if(y0===y1){y0-=1;y1+=1}const pad=(y1-y0)*.12;y0-=pad;y1+=pad;
+  const x0=Math.min(...xs),x1=Math.max(...xs)||1;
+  const X=x=>P+(x-x0)/((x1-x0)||1)*(W-P*1.5),Y=y=>H-P+-(y-y0)/(y1-y0)*(H-P*1.6);
+  const d=pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ');
+  let grid='';for(let i=0;i<4;i++){const v=y0+(y1-y0)*i/3;grid+=`<line x1="${P}" x2="${W-P/2}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ece8de"/><text x="${P-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="#8a9692">${Math.round(v)}</text>`}
+  const goal=opt.goal!=null?`<line x1="${P}" x2="${W-P/2}" y1="${Y(opt.goal)}" y2="${Y(opt.goal)}" stroke="#d9825b" stroke-dasharray="5 5"/><text x="${W-P/2}" y="${Y(opt.goal)-6}" font-size="11" text-anchor="end" fill="#d9825b">goal ${opt.goal}</text>`:'';
+  const dots=pts.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.5" fill="#fff" stroke="${opt.color}" stroke-width="2"/>`).join('');
+  const lab=`<text x="${P}" y="${H-8}" font-size="11" fill="#8a9692">${opt.l0}</text><text x="${W-P/2}" y="${H-8}" font-size="11" text-anchor="end" fill="#8a9692">${opt.l1}</text>`;
+  const area=opt.area?`<path d="${d} L${X(x1)} ${H-P} L${X(x0)} ${H-P} Z" fill="${opt.color}" opacity=".08"/>`:'';
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}">${grid}${goal}${area}<path d="${d}" fill="none" stroke="${opt.color}" stroke-width="2.5" stroke-linejoin="round"/>${dots}${lab}</svg>`;
+}
+function chartWeight(){
+  const b=sortedBody().filter(x=>x.w!=null);
+  if(!b.length){$('chartW').innerHTML='<div class="empty">Add two weigh-ins under Progress to see your trend.</div>';$('dTrendPill').textContent='—';return}
+  const t0=pd(b[0].date).getTime();
+  $('chartW').innerHTML=lineChart(b.map(x=>[(pd(x.date)-t0)/864e5,x.w]),{color:'#2f6f62',goal:num(S().goalW),area:true,empty:'Add two weigh-ins under Progress to see your trend.',l0:fmt(b[0].date),l1:fmt(b[b.length-1].date)});
+  if(b.length>1){const days=Math.max(1,diffDays(b[b.length-1].date,b[0].date));const pw=r1((b[0].w-b[b.length-1].w)/days*7);$('dTrendPill').textContent=`${pw>=0?'−':'+'}${Math.abs(pw)} ${S().unitM}/week avg`}else $('dTrendPill').textContent='1 weigh-in';
+}
+function chartProtein(){
+  const pts=[];for(let i=13;i>=0;i--){const k=addDays(today(),-i);const d=DB.days[k];if(d&&d.p!=null)pts.push([13-i,d.p])}
+  $('chartP').innerHTML=lineChart(pts,{color:'#d9825b',goal:num(S().p),empty:'Log protein on two or more days to see the chart.',l0:fmt(addDays(today(),-13)),l1:'Today'});
+}
+
+/* ---------- report ---------- */
+function renderReport(){
+  const wk=+$('rWeeks').value;const from=addDays(today(),-wk*7);const s=S();const u=s.unitM;
+  const shots=sortedShots().filter(x=>x.date>=from);
+  const body=sortedBody().filter(x=>x.date>=from&&x.w!=null);
+  const days=Object.entries(DB.days).filter(([k])=>k>=from);
+  const sfxCount={};days.forEach(([k,d])=>Object.entries(d.sfx||{}).forEach(([n,l])=>{sfxCount[n]=sfxCount[n]||{n:0,max:0};sfxCount[n].n++;sfxCount[n].max=Math.max(sfxCount[n].max,l)}));
+  const pv=days.map(([,d])=>d.p).filter(v=>v!=null);const avgP=pv.length?Math.round(pv.reduce((a,b)=>a+b,0)/pv.length):null;
+  const wv=days.map(([,d])=>d.wa).filter(v=>v!=null);const avgWa=wv.length?Math.round(wv.reduce((a,b)=>a+b,0)/wv.length):null;
+  const ch=body.length>1?r1(body[body.length-1].w-body[0].w):null;
+  const t0=body.length?pd(body[0].date).getTime():0;
+  $('report').innerHTML=`
+  <div class="card" style="margin-bottom:12px">
+    <h2 style="font-size:18px">GLP-1 Appointment Summary${s.name?' — '+esc(s.name):''}</h2>
+    <div class="note">${fmt(from,{month:'long',day:'numeric',year:'numeric'})} – ${fmt(today(),{month:'long',day:'numeric',year:'numeric'})} · prepared ${fmt(today(),{month:'short',day:'numeric',year:'numeric'})}</div>
+    <div class="grid g4" style="margin-top:12px">
+      <div class="stat"><div class="k">Weight change</div><div class="v">${ch==null?'—':(ch>0?'+':'')+ch} <small>${u}</small></div></div>
+      <div class="stat"><div class="k">Current weight</div><div class="v">${curW()??'—'} <small>${u}</small></div></div>
+      <div class="stat"><div class="k">Shots logged</div><div class="v">${shots.length}</div></div>
+      <div class="stat"><div class="k">Avg protein / day</div><div class="v">${avgP??'—'} <small>g</small></div></div>
+    </div>
+    ${body.length>1?'<div style="margin-top:12px">'+lineChart(body.map(x=>[(pd(x.date)-t0)/864e5,x.w]),{color:'#2f6f62',goal:num(s.goalW),area:true,l0:fmt(body[0].date),l1:fmt(body[body.length-1].date)})+'</div>':''}
+  </div>
+  <div class="grid g2" style="margin-bottom:12px">
+    <div class="card"><h2>Shots &amp; doses</h2><table><thead><tr><th>Date</th><th>Medication</th><th>Dose</th><th>Site</th></tr></thead><tbody>${shots.length?shots.map(x=>`<tr><td>${fmt(x.date)}</td><td>${esc(x.med)}</td><td>${x.dose??''} mg</td><td>${siteName(x.site)}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">None in this period</td></tr>'}</tbody></table></div>
+    <div class="card"><h2>Side effects</h2><table><thead><tr><th>Symptom</th><th>Days</th><th>Worst</th></tr></thead><tbody>${Object.keys(sfxCount).length?Object.entries(sfxCount).sort((a,b)=>b[1].n-a[1].n).map(([n,v])=>`<tr><td>${n}</td><td>${v.n}</td><td>${LV[v.max]}</td></tr>`).join(''):'<tr><td colspan="3" class="empty">None logged</td></tr>'}</tbody></table>
+    <p class="note">Avg water/day: ${avgWa??'—'} ${s.unitW} · Days logged: ${days.length}</p></div>
+  </div>
+  <div class="card"><h2>My questions</h2><div style="white-space:pre-wrap">${esc(DB.qs||'—')}</div></div>
+  <p class="disc">Self-reported data from a personal tracker. Not a medical record.</p>`;
+}
+
+/* ---------- settings ---------- */
+function renderSettings(){const s=S();$('stName').value=s.name||'';$('stStart').value=s.start||'';$('stStartW').value=s.startW??'';$('stGoalW').value=s.goalW??'';$('stEvery').value=s.every??7;$('stP').value=s.p??'';$('stWa').value=s.wa??'';$('stF').value=s.f??'';$('stUM').value=s.unitM;$('stUW').value=s.unitW;$('stUL').value=s.unitL}
+function saveSettings(){Object.assign(DB.settings,{name:$('stName').value.trim(),start:$('stStart').value,startW:num($('stStartW').value),goalW:num($('stGoalW').value),every:num($('stEvery').value)||7,p:num($('stP').value),wa:num($('stWa').value),f:num($('stF').value),unitM:$('stUM').value,unitW:$('stUW').value,unitL:$('stUL').value});save();units();toast('Settings saved ✓')}
+function exportData(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(DB,null,1)],{type:'application/json'}));a.download='glp1-tracker-backup-'+today()+'.json';a.click()}
+function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.settings)throw 0;DB=Object.assign(blank(),d);save();toast('Backup restored ✓');go('home')}catch(x){toast('That file is not a tracker backup')}};r.readAsText(f);e.target.value=''}
+function wipe(){if(prompt('Type ERASE to delete all data on this device')==='ERASE'){DB=blank();save();toast('All data erased');go('home')}}
+
+if(location.hash.startsWith('#demo')){
+  const t=today();DB=blank();Object.assign(DB.settings,{name:'Jen',startW:212,goalW:165,p:100,wa:64,f:25});
+  DB.ladder=[{dose:0.25,from:addDays(t,-49)},{dose:0.5,from:addDays(t,-21)},{dose:1,from:addDays(t,7)}];
+  ['abdL','abdR','thL','thR','arL','arR','abdLL'].forEach((s,i)=>DB.shots.push({id:'s'+i,date:addDays(t,-48+i*7),time:'08:00',med:'Semaglutide',dose:i<4?0.25:0.5,site:s,note:i===6?'Mild nausea day 2, ate smaller meals':''}));
+  for(let i=0;i<8;i++)DB.body.push({id:'b'+i,date:addDays(t,-49+i*7),w:r1(212-i*1.9-(i%2)*0.6),waist:r1(40-i*0.4),nsv:i===5?'Jeans fit again!':i===7?'Took the stairs to the 3rd floor':''});
+  for(let i=0;i<14;i++)DB.days[addDays(t,-i)]={p:i===0?82:70+((i*13)%40),wa:i===0?48:40+((i*7)%30),f:i===0?18:15+(i%10),sfx:i%3===0?{Nausea:1,Constipation:i%2?2:1}:{}};
+  DB.qs='Should I move up to 1 mg next month?\nIs ~90 g protein a day enough for me?';DB.supply={left:3,refill:addDays(t,10),cost:349,pharm:'Main St Pharmacy'};
+  save=function(){};
+  units();go(location.hash.slice(6)||'home');
+}else{
+if(NOSTORE)storeWarn();
+units();go('home');
+}
+</script>
+<script src="../pwa.js"></script>
+</body>
+</html>
