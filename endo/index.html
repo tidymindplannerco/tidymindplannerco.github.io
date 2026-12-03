@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5b2a57">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Endo Tracker">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Endo Tracker — TidyMind</title>
+<style>
+:root{
+  --bg:#fbf6ee;--card:#ffffff;--ink:#2e1f2c;--muted:#7a6875;--line:#ece2d6;
+  --brand:#5b2a57;--brand2:#f3eaf2;--accent:#e3a32f;--accent2:#fcf1d9;--coral:#d8664f;--coral2:#fbe6e0;
+  --good:#4f8a5b;--r:16px;
+  --h0:#f6f1ea;--h1:#fbe7b5;--h2:#f2b25c;--h3:#e07b4f;--h4:#b8403a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{max-width:960px;margin:0 auto;padding:16px 16px 96px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 16px}
+header h1{font:700 21px/1.2 Georgia,"Times New Roman",serif;margin:0;color:var(--brand)}
+header h1 span{color:var(--accent)}
+.sub{color:var(--muted);font-size:13px}
+header .btn{white-space:nowrap}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs .in{display:flex;max-width:960px;width:100%}
+nav.tabs button{flex:1;min-width:0;border:0;background:none;padding:10px 4px 9px;font-size:11.5px;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button.on{color:var(--brand);font-weight:600}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:640px){.g3,.g4{grid-template-columns:repeat(2,1fr)}.g2:not(.keep){grid-template-columns:minmax(0,1fr)}}
+.grid>*{min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card h2{font-size:15px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h3{font-size:13px;margin:14px 0 8px;color:var(--brand)}
+.stat .k{font-size:12px;color:var(--muted)}
+.stat .v{font-size:23px;font-weight:700;margin-top:2px}
+.stat .v small{font-size:13px;font-weight:500;color:var(--muted)}
+.hero{background:linear-gradient(135deg,#5b2a57,#7b3c73);color:#fff;border:0}
+.hero .k,.hero .v small{color:#f0d9ec}
+.sun{background:linear-gradient(135deg,#f3b847,#e3a32f);border:0;color:#3a2410}
+.sun .k,.sun .v small{color:#6b4a1a}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+input,select,textarea{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:#fff}
+textarea{min-height:64px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand2);border-color:var(--brand)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}
+.btn{border:0;background:var(--brand);color:#fff;padding:10px 16px;border-radius:10px;cursor:pointer;font-weight:600}
+.btn.ghost{background:var(--brand2);color:var(--brand)}
+.btn.warn{background:var(--coral2);color:#a5392a}
+.btn.sm{padding:6px 10px;font-size:13px}
+.btn.big{width:100%;padding:13px;font-size:16px;margin-top:14px}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;background:var(--brand2);color:var(--brand);font-weight:600}
+.pill.y{background:var(--accent2);color:#8a5a0c}
+.pill.c{background:var(--coral2);color:#a5392a}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600}
+td .x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:16px}
+.empty{color:var(--muted);text-align:center;padding:18px;font-size:14px}
+.bar{height:10px;background:var(--brand2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brand);border-radius:99px}
+.bar.y i{background:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 11px;font-size:13px;cursor:pointer;user-select:none}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.chip[data-l="1"]{background:#fdf1d3;border-color:#f0cf86}
+.chip[data-l="2"]{background:#f9d9b7;border-color:#e9a463}
+.chip[data-l="3"]{background:#f3c0b3;border-color:#d8664f;font-weight:600}
+.chip i{font-style:normal;font-size:11px;opacity:.75;margin-left:4px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1;min-width:64px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 4px;font-size:12.5px;cursor:pointer}
+.seg button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.painwrap{display:flex;align-items:center;gap:14px}
+.painnum{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font:700 28px/1 Georgia,serif;flex:none;transition:.2s}
+.painwrap .lbl{font-weight:600}
+input[type=range]{padding:0;border:0;accent-color:var(--brand);height:28px}
+.bodies{display:flex;gap:8px;justify-content:center}
+.bodies figure{margin:0;text-align:center;flex:1;max-width:220px}
+.bodies figcaption{font-size:12px;color:var(--muted)}
+svg.body{width:100%;height:auto;display:block}
+svg.body .z{cursor:pointer;fill:transparent;stroke:#b79ab2;stroke-width:1.2;stroke-dasharray:3 3;transition:.15s}
+svg.body .z[data-l="1"]{fill:#fbe7b5;stroke:#e3a32f;stroke-dasharray:none}
+svg.body .z[data-l="2"]{fill:#f2b25c;stroke:#d58a22;stroke-dasharray:none}
+svg.body .z[data-l="3"]{fill:#d8664f;stroke:#a5392a;stroke-dasharray:none}
+.legend{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:6px}
+.legend b{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.spoons{display:flex;gap:6px}
+.spoons button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 0;cursor:pointer;font-size:13px}
+.spoons button.on{background:var(--accent);border-color:var(--accent);color:#3a2410;font-weight:700}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;max-width:520px;margin:0 auto}
+.cal .h{font-size:11px;color:var(--muted);text-align:center;padding-bottom:2px}
+.cal .d{aspect-ratio:1;border-radius:10px;background:var(--h0);position:relative;cursor:pointer;font-size:12px;padding:4px 5px;border:1.5px solid transparent;min-width:0}
+.cal .d.out{opacity:.35}
+.cal .d.today{border-color:var(--brand)}
+.cal .d .fl{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);width:9px;height:9px;border-radius:50%;background:var(--brand)}
+.cal .d .fl.s{width:6px;height:6px;background:transparent;border:1.5px solid var(--brand)}
+.cal .d.pred{box-shadow:inset 0 0 0 1.5px var(--brand);background-image:repeating-linear-gradient(45deg,transparent 0 5px,rgba(91,42,87,.08) 5px 7px)}
+.cal .d .fx{position:absolute;right:4px;top:3px;font-size:10px;color:#a5392a;font-weight:700}
+.hide{display:none!important}
+.note{font-size:12px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+svg.chart{width:100%;height:auto;display:block}
+.disc{font-size:11.5px;color:var(--muted);text-align:center;margin-top:20px}
+.kv{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.kv:last-child{border-bottom:0}
+.kv b{white-space:nowrap}
+.freq{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1.3fr) 40px;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+.rhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:2px solid var(--brand);padding-bottom:8px;margin-bottom:12px}
+.rhead h2{font:700 20px Georgia,serif;margin:0;color:var(--brand)}
+@media print{
+  body{background:#fff}
+  nav.tabs,header,.noprint,.toast{display:none!important}
+  .app{padding:0;max-width:none}
+  section{display:none!important}
+  section#s-report{display:block!important}
+  .card{border:1px solid #ccc;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div>
+    <h1>Endo <span>Tracker</span></h1>
+    <div class="sub" id="hdrSub">Pain, cycle &amp; symptom journal for endometriosis</div>
+  </div>
+  <button class="btn ghost sm noprint" onclick="go('settings')">⚙ Settings</button>
+</header>
+
+<!-- TODAY -->
+<section id="s-today">
+  <div class="grid g4" style="margin-bottom:12px">
+    <div class="card hero stat"><div class="k">Cycle day</div><div class="v" id="dCD">—</div><div class="k" id="dCDs">Log a period to start</div></div>
+    <div class="card sun stat"><div class="k">Next period</div><div class="v" id="dNP">—</div><div class="k" id="dNPs">Estimate from your cycles</div></div>
+    <div class="card stat"><div class="k">Pain today</div><div class="v" id="dPT">—</div><div class="k" id="dPTs">&nbsp;</div></div>
+    <div class="card stat"><div class="k">7-day average</div><div class="v" id="dP7">—</div><div class="k" id="dP7s">&nbsp;</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:12px">
+    <h2><span>Daily log</span><input type="date" id="lgDate" style="width:auto;padding:6px 9px" onchange="loadDay()"></h2>
+    <div class="painwrap">
+      <div class="painnum" id="pNum">0</div>
+      <div style="flex:1">
+        <div style="display:flex;justify-content:space-between;gap:8px"><span class="lbl">Overall pain</span><span class="note" id="pLbl">No pain</span></div>
+        <input type="range" min="0" max="10" step="1" id="lgPain" value="0" oninput="painUI()">
+        <div class="note" style="display:flex;justify-content:space-between"><span>0 none</span><span>5 moderate</span><span>10 worst</span></div>
+      </div>
+    </div>
+
+    <h3>Where does it hurt? <span class="note" style="font-weight:400">Tap once = mild, twice = moderate, three times = severe</span></h3>
+    <div class="bodies">
+      <figure><svg class="body" viewBox="0 0 220 300" id="bodyF"></svg><figcaption>Front</figcaption></figure>
+      <figure><svg class="body" viewBox="0 0 220 300" id="bodyB"></svg><figcaption>Back</figcaption></figure>
+    </div>
+    <div class="legend"><span><b style="background:#fbe7b5"></b>Mild</span><span><b style="background:#f2b25c"></b>Moderate</span><span><b style="background:#d8664f"></b>Severe</span></div>
+    <div class="chips" id="locX" style="margin-top:10px"></div>
+
+    <h3>Type of pain</h3>
+    <div class="chips" id="ptypes"></div>
+
+    <h3>Bleeding</h3>
+    <div class="seg" id="flow"></div>
+    <div class="chips" style="margin-top:8px"><span class="chip" id="clots" onclick="this.classList.toggle('on')">Clots</span><span class="chip" id="pstart" onclick="this.classList.toggle('on')">Period started today</span></div>
+
+    <h3>Symptoms <span class="note" style="font-weight:400">Tap to set mild → moderate → severe</span></h3>
+    <div class="chips" id="sx"></div>
+
+    <div class="grid g2" style="margin-top:4px">
+      <div>
+        <h3>Energy (spoons) <span class="note" style="font-weight:400">1 empty · 5 full</span></h3>
+        <div class="spoons" id="spoons"></div>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <div><label>Sleep (hours)</label><input type="number" step="0.5" min="0" id="lgSleep"></div>
+        <div><label>Mood</label><select id="lgMood"><option value="">—</option><option>Good</option><option>Okay</option><option>Low</option><option>Anxious</option><option>Irritable</option><option>Tearful</option></select></div>
+      </div>
+    </div>
+
+    <h3>Medication taken today</h3>
+    <div class="chips" id="medsToday"></div>
+    <div class="row" style="margin-top:8px">
+      <div><label>How much did it help?</label><select id="lgRelief"><option value="">—</option><option value="0">No relief</option><option value="1">A little</option><option value="2">Quite a bit</option><option value="3">A lot</option></select></div>
+    </div>
+
+    <h3>What helped</h3>
+    <div class="chips" id="helped"></div>
+
+    <h3>Impact on my day</h3>
+    <div class="chips" id="impact"></div>
+
+    <div class="row" style="margin-top:12px">
+      <div><label>Possible triggers (food, stress, activity…)</label><input id="lgTrig" placeholder="e.g. dairy, long shift, exercise"></div>
+    </div>
+    <div style="margin-top:10px"><label>Notes</label><textarea id="lgNote" placeholder="Anything you want to remember for your doctor"></textarea></div>
+    <button class="btn big" onclick="saveDay()">Save this day</button>
+  </div>
+
+  <div class="card">
+    <h2>Last 14 days</h2>
+    <div id="mini"></div>
+  </div>
+</section>
+
+<!-- CALENDAR -->
+<section id="s-cal" class="hide">
+  <div class="card" style="margin-bottom:12px">
+    <h2><button class="btn ghost sm" onclick="calMove(-1)">‹</button><span id="calTitle" style="flex:1;text-align:center"></span><button class="btn ghost sm" onclick="calMove(1)">›</button></h2>
+    <div class="cal" id="cal"></div>
+    <div class="legend" style="margin-top:10px">
+      <span><b style="background:var(--h1)"></b>Pain 1–3</span><span><b style="background:var(--h2)"></b>4–6</span><span><b style="background:var(--h3)"></b>7–8</span><span><b style="background:var(--h4)"></b>9–10</span>
+      <span><b style="background:var(--brand);border-radius:50%"></b>Bleeding</span><span><b style="box-shadow:inset 0 0 0 1.5px var(--brand);background:#fff"></b>Predicted period</span><span style="color:#a5392a;font-weight:700">F</span> Flare
+    </div>
+    <p class="note" style="text-align:center;margin:8px 0 0">Tap a day to open or edit its log.</p>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h2>My cycles</h2><div id="cycList"></div></div>
+    <div class="card"><h2>Pain by cycle phase</h2><div id="phase"></div></div>
+  </div>
+</section>
+
+<!-- FLARES -->
+<section id="s-flares" class="hide">
+  <div class="card" style="margin-bottom:12px">
+    <h2>Log a flare</h2>
+    <div class="row">
+      <div><label>Started</label><input type="date" id="frS"></div>
+      <div><label>Ended (leave empty if ongoing)</label><input type="date" id="frE"></div>
+      <div><label>Worst pain (0–10)</label><input type="number" min="0" max="10" id="frP"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div><label>What helped</label><input id="frH" placeholder="heat pad, rest, prescribed medication…"></div>
+      <div><label>Possible cause</label><input id="frC" placeholder="period, stress, food, activity…"></div>
+    </div>
+    <div style="margin-top:10px"><label>Notes</label><textarea id="frN"></textarea></div>
+    <button class="btn big" onclick="saveFlare()">Save flare</button>
+  </div>
+  <div class="card"><h2>Flare history <span class="pill c" id="frCount"></span></h2><div id="frList"></div></div>
+</section>
+
+<!-- CARE -->
+<section id="s-care" class="hide">
+  <div class="grid g2" style="margin-bottom:12px">
+    <div class="card">
+      <h2>My medications</h2>
+      <div class="row">
+        <div><label>Name</label><input id="mdN" placeholder="e.g. ibuprofen"></div>
+        <div><label>Dose</label><input id="mdD" placeholder="e.g. 400 mg"></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <div><label>Type</label><select id="mdT"><option>Pain relief</option><option>Hormonal</option><option>Supplement</option><option>Other</option></select></div>
+        <div style="display:flex;align-items:flex-end"><button class="btn" style="width:100%" onclick="addMed()">Add</button></div>
+      </div>
+      <p class="note">These appear as quick buttons in your daily log.</p>
+      <div id="mdList"></div>
+    </div>
+    <div class="card">
+      <h2>Appointments &amp; treatments</h2>
+      <div class="row">
+        <div><label>Date</label><input type="date" id="apD"></div>
+        <div><label>Type</label><select id="apT"><option>Appointment</option><option>Scan / test</option><option>Surgery</option><option>Physio / therapy</option><option>Treatment change</option></select></div>
+      </div>
+      <div class="row" style="margin-top:10px"><div><label>With / where</label><input id="apW" placeholder="e.g. Dr. Lee, gynecology"></div></div>
+      <div style="margin-top:10px"><label>Outcome / notes</label><textarea id="apN"></textarea></div>
+      <button class="btn" style="width:100%;margin-top:10px" onclick="addAppt()">Add</button>
+      <div id="apList" style="margin-top:8px"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Questions for my next appointment</h2>
+    <textarea id="qs" style="min-height:110px" placeholder="Write questions as you think of them. They print on your report."></textarea>
+    <button class="btn ghost" style="margin-top:10px" onclick="saveQs()">Save questions</button>
+  </div>
+</section>
+
+<!-- REPORT -->
+<section id="s-report" class="hide">
+  <div class="card noprint" style="margin-bottom:12px">
+    <h2>Doctor summary</h2>
+    <div class="seg" id="rRange"></div>
+    <button class="btn big" onclick="window.print()">Print or save as PDF</button>
+    <p class="note" style="margin:8px 0 0">On a phone: tap Print, then pinch out on the preview (iPhone) or choose “Save as PDF” (Android) to share it.</p>
+  </div>
+  <div class="card" id="report"></div>
+</section>
+
+<!-- SETTINGS -->
+<section id="s-settings" class="hide">
+  <div class="card" style="margin-bottom:12px">
+    <h2>About me</h2>
+    <div class="row">
+      <div><label>Name (shows on your report)</label><input id="stName"></div>
+      <div><label>Diagnosis</label><select id="stDx"><option value="">—</option><option>Diagnosed endometriosis</option><option>Suspected endometriosis</option><option>Adenomyosis</option><option>Endometriosis + adenomyosis</option><option>Not sure yet</option></select></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div><label>Usual cycle length (days)</label><input type="number" id="stCyc" min="15" max="60"></div>
+      <div><label>Usual period length (days)</label><input type="number" id="stPer" min="1" max="15"></div>
+    </div>
+    <p class="note">The app learns your real cycle length from the periods you log. These numbers are only used until then.</p>
+    <button class="btn" onclick="saveSettings()">Save</button>
+  </div>
+  <div class="card" style="margin-bottom:12px">
+    <h2>Backup</h2>
+    <p class="note" style="margin-top:0">Your data is stored only on this device, in this browser. Download a backup now and then, and use it to move your data to a new phone or computer.</p>
+    <div class="row">
+      <button class="btn ghost" onclick="exportData()">⬇ Download backup</button>
+      <button class="btn ghost" onclick="$('imp').click()">⬆ Restore backup</button>
+      <input type="file" id="imp" accept=".json,application/json" class="hide" onchange="importData(event)">
+    </div>
+  </div>
+  <div class="card">
+    <h2>Start over</h2>
+    <p class="note" style="margin-top:0">Deletes every log on this device. Download a backup first if you might want it later.</p>
+    <button class="btn warn" onclick="wipe()">Delete all data</button>
+  </div>
+</section>
+
+<p class="disc" id="disc">A personal tracking tool, not medical advice. It does not diagnose or recommend treatment. Always talk to your healthcare provider about your symptoms and medication.</p>
+</div>
+
+<nav class="tabs noprint"><div class="in">
+  <button data-t="today" onclick="go('today')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg>Today</button>
+  <button data-t="cal" onclick="go('cal')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</button>
+  <button data-t="flares" onclick="go('flares')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z"/></svg>Flares</button>
+  <button data-t="care" onclick="go('care')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="9" width="16" height="7" rx="3.5" transform="rotate(-35 12 12.5)"/><path d="M9.5 9.5l5 6"/></svg>Care</button>
+  <button data-t="report" onclick="go('report')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>Report</button>
+</div></nav>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY='tidymind_endo_v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>iso(new Date());
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const fmt=(s,o)=>s?parse(s).toLocaleDateString(undefined,o||{month:'short',day:'numeric'}):'—';
+const r1=n=>Math.round(n*10)/10;
+
+const ZONES={
+ F:[['chest','Chest / diaphragm',110,92,24,13],['upperAbd','Upper belly',110,118,25,11],['lowerR','Lower belly (right)',86,143,12,12],['pelvis','Pelvis / uterus',110,150,10,13],['lowerL','Lower belly (left)',134,143,12,12],['groin','Groin / vulva',110,178,14,9],['thighR','Front thigh (right)',92,218,12,24],['thighL','Front thigh (left)',128,218,12,24]],
+ B:[['upperBack','Upper back',110,92,26,14],['lowerBack','Lower back',110,132,28,12],['sacrum','Tailbone / sacrum',110,156,11,10],['buttL','Buttock (left)',94,172,13,11],['buttR','Buttock (right)',126,172,13,11],['hamL','Back of leg (left)',92,220,12,24],['hamR','Back of leg (right)',128,220,12,24]]
+};
+const XLOC=[['bowel','Rectum / bowel'],['bladder','Bladder'],['shoulder','Shoulder tip'],['nerve','Shooting leg pain']];
+const LOCN={};ZONES.F.concat(ZONES.B).forEach(z=>LOCN[z[0]]=z[1]);XLOC.forEach(z=>LOCN[z[0]]=z[1]);
+const PTYPES=['Cramping','Stabbing','Burning','Aching','Throbbing','Pulling','Pressure','Radiating'];
+const SX=['Fatigue','Bloating (endo belly)','Nausea','Painful bowel movements','Diarrhea','Constipation','Painful urination','Pain during/after sex','Heavy bleeding','Spotting','Headache / migraine','Back pain','Leg pain','Brain fog','Dizziness','Low mood','Anxiety','Insomnia','Hot flashes','Breast tenderness'];
+const FLOW=[['','None'],['spot','Spotting'],['light','Light'],['med','Medium'],['heavy','Heavy'],['vheavy','Very heavy']];
+const HELPED=['Heat pad','Rest','Pain relief','Warm bath','Stretching / yoga','Walking','TENS machine','Massage','Diet change','Distraction'];
+const IMPACT=['Missed work / school','Left early','Cancelled plans','Stayed in bed','Couldn’t exercise','Woke up from pain','Went to urgent care / ER'];
+const PLBL=['No pain','Very mild','Mild','Uncomfortable','Moderate','Distracting','Distressing','Intense','Severe','Very severe','Worst possible'];
+
+function blank(){return{settings:{name:'',dx:'',cyc:28,per:5},days:{},meds:[],flares:[],appts:[],qs:''}}
+let NOSTORE=false,DB=load();
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.settings)return Object.assign(blank(),d)}catch(e){NOSTORE=true}return blank()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){if(!NOSTORE){NOSTORE=true;storeWarn()}}}
+function storeWarn(){const b=document.createElement('div');b.className='card noprint';b.style.cssText='background:#fbe6e0;border-color:#e8a597;margin-bottom:12px';b.innerHTML='<b>Heads up:</b> this browser view can’t save data. Open the app link from your guide in Safari, Chrome or Edge so your entries are kept.';document.querySelector('.app').insertBefore(b,$('s-today'))}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1800)}
+function heat(p){return p==null||p===''?'var(--h0)':p<=0?'#efe8de':p<=3?'var(--h1)':p<=6?'var(--h2)':p<=8?'var(--h3)':'var(--h4)'}
+
+function go(t){
+  document.querySelectorAll('section').forEach(s=>s.classList.add('hide'));
+  $('s-'+t).classList.remove('hide');
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  $('disc').classList.toggle('hide',t==='settings');
+  ({today:renderToday,cal:renderCal,flares:renderFlares,care:renderCare,report:renderReport,settings:renderSettings})[t]();
+  window.scrollTo(0,0);
+}
+
+/* ---------- cycles ---------- */
+const isBleed=f=>f&&f!=='spot';
+function periodStarts(){
+  const ks=Object.keys(DB.days).sort();const out=[];let prev=null;
+  for(const k of ks){const d=DB.days[k];const b=isBleed(d.flow);
+    if(d.pstart||(b&&!(prev&&diff(prev,k)<=2))){if(!out.length||diff(out[out.length-1],k)>=10)out.push(k)}
+    if(b)prev=k}
+  return out;
+}
+function cycleInfo(){
+  const st=periodStarts();const lens=[];for(let i=1;i<st.length;i++){const l=diff(st[i-1],st[i]);if(l>=15&&l<=60)lens.push(l)}
+  const recent=lens.slice(-6);const avg=recent.length?Math.round(recent.reduce((a,b)=>a+b,0)/recent.length):(+DB.settings.cyc||28);
+  const last=st[st.length-1]||null;const t=today();
+  let cd=null,next=null;if(last){cd=diff(last,t)+1;next=addDays(last,avg);while(diff(t,next)<-3)next=addDays(next,avg)}
+  // period lengths
+  const plens=st.map(s=>{let n=0,k=s;while(DB.days[k]&&DB.days[k].flow){n++;k=addDays(k,1)}return n}).filter(n=>n>0);
+  return{st,lens,avg,last,cd,next,plens,plAvg:plens.length?r1(plens.reduce((a,b)=>a+b,0)/plens.length):null,learned:recent.length>0};
+}
+function predicted(k,ci){if(!ci.next)return false;const per=+DB.settings.per||5;for(let c=0;c<3;c++){const s=addDays(ci.next,c*ci.avg);const x=diff(s,k);if(x>=0&&x<per)return true}return false}
+
+/* ---------- today ---------- */
+let LOC={},PT=[],SXS={},FLW='',SP=0,MEDS=[],HLP=[],IMP=[];
+function bodySVG(side){
+  const fig=`<circle cx="110" cy="32" r="18" fill="#f3e8ef" stroke="#c9b0c3"/>
+  <path d="M97 50h26l2 8c22 4 31 12 33 32l7 58c1 10-7 11-9 2l-8-50-2 58c2 14 0 24-2 30l-6 100h-21l-8-90h-4l-8 90H75l-6-100c-2-6-4-16-2-30l-2-58-8 50c-2 9-10 8-9-2l7-58c2-20 11-28 33-32z" fill="#f3e8ef" stroke="#c9b0c3"/>`;
+  return fig+ZONES[side].map(z=>`<ellipse class="z" data-z="${z[0]}" data-l="${LOC[z[0]]||0}" cx="${z[2]}" cy="${z[3]}" rx="${z[4]}" ry="${z[5]}"><title>${z[1]}</title></ellipse>`).join('');
+}
+function drawBodies(){$('bodyF').innerHTML=bodySVG('F');$('bodyB').innerHTML=bodySVG('B');
+  $('locX').innerHTML=XLOC.map(z=>`<span class="chip" data-z="${z[0]}" data-l="${LOC[z[0]]||0}">${z[1]}${LOC[z[0]]?'<i>'+['','mild','mod','severe'][LOC[z[0]]]+'</i>':''}</span>`).join('');
+  document.querySelectorAll('[data-z]').forEach(el=>el.onclick=()=>{const z=el.dataset.z;LOC[z]=((LOC[z]||0)+1)%4;if(!LOC[z])delete LOC[z];drawBodies()})}
+function chipsToggle(id,list,arr){$(id).innerHTML=list.map(x=>`<span class="chip${arr.includes(x)?' on':''}">${esc(x)}</span>`).join('');
+  [...$(id).children].forEach((c,i)=>c.onclick=()=>{const v=list[i];const j=arr.indexOf(v);j<0?arr.push(v):arr.splice(j,1);c.classList.toggle('on')})}
+function drawSx(){$('sx').innerHTML=SX.map(s=>`<span class="chip" data-l="${SXS[s]||0}">${esc(s)}${SXS[s]?'<i>'+['','mild','mod','severe'][SXS[s]]+'</i>':''}</span>`).join('');
+  [...$('sx').children].forEach((c,i)=>c.onclick=()=>{const s=SX[i];SXS[s]=((SXS[s]||0)+1)%4;if(!SXS[s])delete SXS[s];drawSx()})}
+function drawFlow(){$('flow').innerHTML=FLOW.map(f=>`<button class="${FLW===f[0]?'on':''}">${f[1]}</button>`).join('');[...$('flow').children].forEach((b,i)=>b.onclick=()=>{FLW=FLOW[i][0];drawFlow()})}
+function drawSpoons(){$('spoons').innerHTML=[1,2,3,4,5].map(n=>`<button class="${SP===n?'on':''}">${n}</button>`).join('');[...$('spoons').children].forEach((b,i)=>b.onclick=()=>{SP=SP===i+1?0:i+1;drawSpoons()})}
+function painUI(){const p=+$('lgPain').value;$('pNum').textContent=p;$('pNum').style.background=heat(p);$('pNum').style.color=p>=7?'#fff':'var(--ink)';$('pLbl').textContent=PLBL[p]}
+function loadDay(){
+  const k=$('lgDate').value||today();const d=DB.days[k]||{};
+  $('lgPain').value=d.pain||0;painUI();LOC=Object.assign({},d.loc||{});PT=(d.pt||[]).slice();SXS=Object.assign({},d.sx||{});FLW=d.flow||'';SP=d.sp||0;
+  MEDS=(d.meds||[]).slice();HLP=(d.helped||[]).slice();IMP=(d.impact||[]).slice();
+  $('clots').classList.toggle('on',!!d.clots);$('pstart').classList.toggle('on',!!d.pstart);
+  $('lgSleep').value=d.sleep??'';$('lgMood').value=d.mood||'';$('lgRelief').value=d.relief??'';$('lgTrig').value=d.trig||'';$('lgNote').value=d.note||'';
+  drawBodies();chipsToggle('ptypes',PTYPES,PT);drawSx();drawFlow();drawSpoons();chipsToggle('helped',HELPED,HLP);chipsToggle('impact',IMPACT,IMP);
+  const ml=DB.meds.map(m=>m.n+(m.d?' '+m.d:''));if(!ml.length)$('medsToday').innerHTML='<span class="note">Add your medications under <a href="#" onclick="go(\'care\');return false">Care</a> to tick them here.</span>';else chipsToggle('medsToday',ml,MEDS);
+}
+function saveDay(){
+  const k=$('lgDate').value;if(!k)return toast('Pick a date');
+  const num=v=>v===''?null:+v;
+  DB.days[k]={pain:+$('lgPain').value,loc:LOC,pt:PT,sx:SXS,flow:FLW,clots:$('clots').classList.contains('on'),pstart:$('pstart').classList.contains('on'),sp:SP,sleep:num($('lgSleep').value),mood:$('lgMood').value,meds:MEDS,relief:num($('lgRelief').value),helped:HLP,impact:IMP,trig:$('lgTrig').value.trim(),note:$('lgNote').value.trim()};
+  save();toast('Saved ✓');renderStats();renderMini();
+}
+function renderStats(){
+  const ci=cycleInfo();const t=today();
+  $('dCD').innerHTML=ci.cd?ci.cd+' <small>of ~'+ci.avg+'</small>':'—';$('dCDs').textContent=ci.last?'Period started '+fmt(ci.last):'Log a period to start';
+  if(ci.next){const n=diff(t,ci.next);$('dNP').innerHTML=n>0?n+' <small>days</small>':n===0?'Today':'Late '+(-n)+'d';$('dNPs').textContent='Around '+fmt(ci.next)+(ci.learned?'':' (from settings)')}else{$('dNP').textContent='—';$('dNPs').textContent='Estimate from your cycles'}
+  const d=DB.days[t];$('dPT').innerHTML=d?d.pain+' <small>/10</small>':'—';$('dPTs').textContent=d?PLBL[d.pain]:'Not logged yet';
+  const l7=[];for(let i=0;i<7;i++){const x=DB.days[addDays(t,-i)];if(x)l7.push(x.pain)}
+  $('dP7').innerHTML=l7.length?r1(l7.reduce((a,b)=>a+b,0)/l7.length)+' <small>/10</small>':'—';$('dP7s').textContent=l7.length?l7.length+' of 7 days logged':' ';
+}
+function renderMini(){
+  const t=today();let h='<div style="display:grid;grid-template-columns:repeat(14,1fr);gap:4px">';
+  for(let i=13;i>=0;i--){const k=addDays(t,-i);const d=DB.days[k];
+    h+=`<div onclick="openDay('${k}')" style="cursor:pointer;text-align:center"><div style="height:44px;border-radius:8px;background:${d?heat(d.pain):'var(--h0)'};display:grid;place-items:center;font-weight:700;font-size:13px;color:${d&&d.pain>=7?'#fff':'var(--ink)'}">${d?d.pain:''}</div><div class="note" style="font-size:10.5px;margin-top:3px">${parse(k).toLocaleDateString(undefined,{weekday:'narrow'})}<br>${parse(k).getDate()}</div>${d&&d.flow?`<div style="width:7px;height:7px;border-radius:50%;margin:2px auto 0;background:${d.flow==='spot'?'transparent':'var(--brand)'};border:1.5px solid var(--brand)"></div>`:''}</div>`}
+  $('mini').innerHTML=h+'</div><p class="note" style="margin:8px 0 0">Numbers are your pain score. Dots show bleeding. Tap a day to edit it.</p>';
+}
+function openDay(k){go('today');$('lgDate').value=k;loadDay();window.scrollTo(0,$('lgDate').getBoundingClientRect().top+scrollY-80)}
+function renderToday(){if(!$('lgDate').value)$('lgDate').value=today();loadDay();renderStats();renderMini()}
+
+/* ---------- calendar ---------- */
+let CM=null;
+function calMove(n){const d=parse(CM);d.setMonth(d.getMonth()+n);CM=iso(d);renderCal()}
+function renderCal(){
+  if(!CM){const d=new Date();d.setDate(1);CM=iso(d)}
+  const m0=parse(CM);m0.setDate(1);$('calTitle').textContent=m0.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+  const ci=cycleInfo();const t=today();
+  const fl={};DB.flares.forEach(f=>{let k=f.s;const e=f.e||t;let g=0;while(diff(k,e)>=0&&g++<120){fl[k]=1;k=addDays(k,1)}});
+  const start=new Date(m0);start.setDate(1-((m0.getDay()+6)%7));
+  let h=['M','T','W','T','F','S','S'].map(x=>`<div class="h">${x}</div>`).join('');
+  const dim=new Date(m0.getFullYear(),m0.getMonth()+1,0).getDate();const cells=Math.ceil((((m0.getDay()+6)%7)+dim)/7)*7;
+  for(let i=0;i<cells;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=iso(d);const x=DB.days[k];
+    const cls=['d'];if(d.getMonth()!==m0.getMonth())cls.push('out');if(k===t)cls.push('today');if(!x&&k>t&&predicted(k,ci))cls.push('pred');
+    h+=`<div class="${cls.join(' ')}" style="${x?'background:'+heat(x.pain)+';'+(x.pain>=7?'color:#fff':''):''}" onclick="openDay('${k}')">${d.getDate()}${x&&x.flow?`<span class="fl${x.flow==='spot'?' s':''}"></span>`:''}${fl[k]?'<span class="fx">F</span>':''}</div>`}
+  $('cal').innerHTML=h;
+  // cycles list
+  const st=ci.st.slice(-6).reverse();
+  $('cycList').innerHTML=st.length?`<div class="kv"><span>Average cycle</span><b>${ci.lens.length?ci.avg+' days':'need 2 periods'}</b></div><div class="kv"><span>Average period</span><b>${ci.plAvg?ci.plAvg+' days':'—'}</b></div>`+
+    st.map((s,i)=>{const nx=ci.st[ci.st.indexOf(s)+1];return `<div class="kv"><span>${fmt(s,{month:'short',day:'numeric',year:'numeric'})}</span><span class="note">${nx?diff(s,nx)+'-day cycle':'current'}</span></div>`}).join(''):'<div class="empty">Log bleeding days (or tick “Period started today”) and your cycles appear here.</div>';
+  // phase
+  const ph={Period:[],'Before period (3 days)':[],'Rest of cycle':[]};
+  Object.keys(DB.days).forEach(k=>{const d=DB.days[k];let p='Rest of cycle';if(isBleed(d.flow))p='Period';else if(ci.st.some(s=>{const x=diff(k,s);return x>=1&&x<=3}))p='Before period (3 days)';ph[p].push(d.pain)});
+  const any=Object.values(ph).some(a=>a.length);
+  $('phase').innerHTML=any?Object.entries(ph).map(([n,a])=>{const av=a.length?a.reduce((x,y)=>x+y,0)/a.length:0;return `<div class="freq"><span>${n}</span><div class="bar y"><i style="width:${av*10}%"></i></div><b>${a.length?r1(av):'—'}</b></div>`}).join('')+'<p class="note">Average pain score in each phase. Many people with endometriosis see pain outside their period too, which is worth showing your doctor.</p>':'<div class="empty">Appears after a few days of logs.</div>';
+}
+
+/* ---------- flares ---------- */
+function saveFlare(){const s=$('frS').value;if(!s)return toast('Pick a start date');
+  DB.flares.push({id:Date.now().toString(36),s,e:$('frE').value,p:$('frP').value===''?null:+$('frP').value,h:$('frH').value.trim(),c:$('frC').value.trim(),n:$('frN').value.trim()});
+  save();['frS','frE','frP','frH','frC','frN'].forEach(i=>$(i).value='');toast('Flare saved ✓');renderFlares()}
+function endFlare(id){const f=DB.flares.find(x=>x.id===id);f.e=today();save();renderFlares()}
+function delFlare(id){if(!confirm('Delete this flare?'))return;DB.flares=DB.flares.filter(x=>x.id!==id);save();renderFlares()}
+function renderFlares(){if(!$('frS').value)$('frS').value=today();
+  const L=DB.flares.slice().sort((a,b)=>b.s.localeCompare(a.s));$('frCount').textContent=L.length?L.length+' logged':'';
+  $('frList').innerHTML=L.length?'<table><thead><tr><th>When</th><th>Days</th><th>Worst</th><th>Helped / notes</th><th></th></tr></thead><tbody>'+L.map(f=>{const days=diff(f.s,f.e||today())+1;return `<tr><td>${fmt(f.s)}${f.e?' – '+fmt(f.e):' <span class="pill c">ongoing</span>'}</td><td>${days}</td><td>${f.p??'—'}</td><td>${esc(f.h)}${f.c?'<div class="note">Cause: '+esc(f.c)+'</div>':''}${f.n?'<div class="note">'+esc(f.n)+'</div>':''}${f.e?'':`<button class="btn ghost sm" style="margin-top:4px" onclick="endFlare('${f.id}')">Mark ended today</button>`}</td><td><button class="x" onclick="delFlare('${f.id}')">×</button></td></tr>`}).join('')+'</tbody></table>':'<div class="empty">No flares logged. When a flare starts, log it here and mark it ended when it settles.</div>'}
+
+/* ---------- care ---------- */
+function addMed(){const n=$('mdN').value.trim();if(!n)return toast('Enter a name');DB.meds.push({id:Date.now().toString(36),n,d:$('mdD').value.trim(),t:$('mdT').value});save();$('mdN').value=$('mdD').value='';renderCare()}
+function delMed(id){DB.meds=DB.meds.filter(m=>m.id!==id);save();renderCare()}
+function addAppt(){const d=$('apD').value;if(!d)return toast('Pick a date');DB.appts.push({id:Date.now().toString(36),d,t:$('apT').value,w:$('apW').value.trim(),n:$('apN').value.trim()});save();$('apW').value=$('apN').value='';renderCare()}
+function delAppt(id){if(!confirm('Delete this entry?'))return;DB.appts=DB.appts.filter(a=>a.id!==id);save();renderCare()}
+function saveQs(){DB.qs=$('qs').value;save();toast('Questions saved ✓')}
+function renderCare(){
+  $('mdList').innerHTML=DB.meds.length?'<table><tbody>'+DB.meds.map(m=>`<tr><td><b>${esc(m.n)}</b> ${esc(m.d)}<div class="note">${esc(m.t)}</div></td><td style="text-align:right"><button class="x" onclick="delMed('${m.id}')">×</button></td></tr>`).join('')+'</tbody></table>':'<div class="empty">No medications added yet.</div>';
+  if(!$('apD').value)$('apD').value=today();
+  const A=DB.appts.slice().sort((a,b)=>b.d.localeCompare(a.d));
+  $('apList').innerHTML=A.length?'<table><tbody>'+A.map(a=>`<tr><td style="white-space:nowrap">${fmt(a.d,{month:'short',day:'numeric',year:'numeric'})}</td><td><b>${esc(a.t)}</b> ${esc(a.w)}${a.n?'<div class="note">'+esc(a.n)+'</div>':''}</td><td><button class="x" onclick="delAppt('${a.id}')">×</button></td></tr>`).join('')+'</tbody></table>':'';
+  $('qs').value=DB.qs||'';
+}
+
+/* ---------- report ---------- */
+let RR=90;
+function painChart(keys){
+  const W=640,H=170,P=28;const n=keys.length;if(n<2)return '';
+  const X=i=>P+i/(n-1)*(W-P-8),Y=v=>H-22-(v/10)*(H-40);
+  let bands='',pts=[];
+  keys.forEach((k,i)=>{const d=DB.days[k];if(d&&isBleed(d.flow))bands+=`<rect x="${(X(i)-(W-P)/(n-1)/2).toFixed(1)}" y="12" width="${((W-P)/(n-1)).toFixed(1)}" height="${H-34}" fill="#5b2a57" opacity=".10"/>`;if(d)pts.push([X(i),Y(d.pain)])});
+  const grid=[0,5,10].map(v=>`<line x1="${P}" x2="${W-8}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ece2d6"/><text x="${P-6}" y="${Y(v)+4}" font-size="10" text-anchor="end" fill="#7a6875">${v}</text>`).join('');
+  const line=pts.length>1?`<polyline points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="#d8664f" stroke-width="2.2" stroke-linejoin="round"/>`:'';
+  const dots=pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.6" fill="#d8664f"/>`).join('');
+  const lbl=[[0,'start'],[Math.floor((n-1)/2),'middle'],[n-1,'end']].map(([i,a])=>`<text x="${X(i)}" y="${H-4}" font-size="10" text-anchor="${a}" fill="#7a6875">${fmt(keys[i])}</text>`).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}">${bands}${grid}${line}${dots}${lbl}</svg><div class="legend"><span><b style="background:#d8664f"></b>Pain score</span><span><b style="background:#5b2a57;opacity:.25"></b>Bleeding days</span></div>`;
+}
+function renderReport(){
+  $('rRange').innerHTML=[[30,'Last 30 days'],[90,'Last 3 months'],[180,'Last 6 months']].map(r=>`<button class="${RR===r[0]?'on':''}" onclick="RR=${r[0]};renderReport()">${r[1]}</button>`).join('');
+  const t=today(),from=addDays(t,-RR+1);const keys=[];for(let i=RR-1;i>=0;i--)keys.push(addDays(t,-i));
+  const L=keys.filter(k=>DB.days[k]).map(k=>[k,DB.days[k]]);const n=L.length;const s=DB.settings;const ci=cycleInfo();
+  const avg=n?r1(L.reduce((a,[,d])=>a+d.pain,0)/n):'—';const worst=n?Math.max(...L.map(([,d])=>d.pain)):'—';
+  const sev=L.filter(([,d])=>d.pain>=7).length;const bleed=L.filter(([,d])=>isBleed(d.flow)).length;
+  const pd=L.filter(([,d])=>d.pain>=4&&!isBleed(d.flow)).length;
+  const imp={};L.forEach(([,d])=>(d.impact||[]).forEach(x=>imp[x]=(imp[x]||0)+1));
+  const sx={};L.forEach(([,d])=>Object.entries(d.sx||{}).forEach(([k,v])=>{sx[k]=sx[k]||{c:0,t:0};sx[k].c++;sx[k].t+=v}));
+  const loc={};L.forEach(([,d])=>Object.entries(d.loc||{}).forEach(([k,v])=>{loc[k]=loc[k]||{c:0,t:0};loc[k].c++;loc[k].t+=v}));
+  const pt={};L.forEach(([,d])=>(d.pt||[]).forEach(x=>pt[x]=(pt[x]||0)+1));
+  const md={};L.forEach(([,d])=>(d.meds||[]).forEach(x=>{md[x]=md[x]||{c:0,r:[]};md[x].c++;if(d.relief!=null)md[x].r.push(d.relief)}));
+  const fl=DB.flares.filter(f=>(f.e||t)>=from).sort((a,b)=>a.s.localeCompare(b.s));
+  const stIn=ci.st.filter(x=>x>=from);
+  const freq=(obj,names)=>Object.entries(obj).sort((a,b)=>b[1].c-a[1].c).slice(0,10).map(([k,v])=>`<div class="freq"><span>${esc(names?names[k]||k:k)}</span><div class="bar y"><i style="width:${Math.round(v.c/n*100)}%"></i></div><b>${Math.round(v.c/n*100)}%</b></div>`).join('')||'<p class="note">None logged.</p>';
+  const sevw=['','mild','moderate','severe'];
+  $('report').innerHTML=`
+  <div class="rhead"><div><div class="note">Endometriosis symptom summary</div><h2>${esc(s.name)||'My summary'}</h2>${s.dx?'<div class="note">'+esc(s.dx)+'</div>':''}</div><div class="note" style="text-align:right">${fmt(from,{month:'short',day:'numeric',year:'numeric'})} – ${fmt(t,{month:'short',day:'numeric',year:'numeric'})}<br>${n} of ${RR} days logged</div></div>
+  ${n?`<div class="grid g4" style="margin-bottom:12px">
+   <div class="card stat"><div class="k">Average pain</div><div class="v">${avg} <small>/10</small></div></div>
+   <div class="card stat"><div class="k">Days pain 7+</div><div class="v">${sev}</div></div>
+   <div class="card stat"><div class="k">Pain 4+ outside period</div><div class="v">${pd} <small>days</small></div></div>
+   <div class="card stat"><div class="k">Worst pain</div><div class="v">${worst} <small>/10</small></div></div></div>
+  <div class="card" style="margin-bottom:12px"><h2>Daily pain and bleeding</h2>${painChart(keys)}</div>
+  <div class="grid g2" style="margin-bottom:12px">
+   <div class="card"><h2>Cycle</h2>
+    <div class="kv"><span>Periods started in this time</span><b>${stIn.length}</b></div>
+    <div class="kv"><span>Average cycle length</span><b>${ci.lens.length?ci.avg+' days':'—'}</b></div>
+    <div class="kv"><span>Average period length</span><b>${ci.plAvg?ci.plAvg+' days':'—'}</b></div>
+    <div class="kv"><span>Bleeding days logged</span><b>${bleed}</b></div>
+    <div class="kv"><span>Days with clots</span><b>${L.filter(([,d])=>d.clots).length}</b></div>
+    <div class="kv"><span>Spotting between periods</span><b>${L.filter(([,d])=>d.flow==='spot').length} days</b></div></div>
+   <div class="card"><h2>Impact on daily life</h2>${Object.keys(imp).length?Object.entries(imp).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="kv"><span>${esc(k)}</span><b>${v} day${v>1?'s':''}</b></div>`).join(''):'<p class="note">None logged.</p>'}
+    ${(()=>{const sl=L.filter(([,d])=>d.sleep!=null);const sp=L.filter(([,d])=>d.sp);return (sl.length?`<div class="kv"><span>Average sleep</span><b>${r1(sl.reduce((a,[,d])=>a+d.sleep,0)/sl.length)} h</b></div>`:'')+(sp.length?`<div class="kv"><span>Average energy</span><b>${r1(sp.reduce((a,[,d])=>a+d.sp,0)/sp.length)} / 5 spoons</b></div>`:'')})()}</div></div>
+  <div class="grid g2" style="margin-bottom:12px">
+   <div class="card"><h2>Symptoms <span class="note">% of logged days</span></h2>${freq(sx)}</div>
+   <div class="card"><h2>Where it hurts <span class="note">% of logged days</span></h2>${freq(loc,LOCN)}
+    ${Object.keys(pt).length?'<p class="note" style="margin-bottom:0">Pain described as: '+Object.entries(pt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>esc(k.toLowerCase())+' ('+v+')').join(', ')+'</p>':''}</div></div>
+  <div class="grid g2" style="margin-bottom:12px">
+   <div class="card"><h2>Medication used</h2>${Object.keys(md).length?Object.entries(md).sort((a,b)=>b[1].c-a[1].c).map(([k,v])=>`<div class="kv"><span>${esc(k)}</span><b>${v.c} day${v.c>1?'s':''}${v.r.length?' · relief '+['none','a little','quite a bit','a lot'][Math.round(v.r.reduce((a,b)=>a+b,0)/v.r.length)]:''}</b></div>`).join(''):'<p class="note">None logged.</p>'}</div>
+   <div class="card"><h2>Flares</h2>${fl.length?fl.map(f=>`<div class="kv"><span>${fmt(f.s)}${f.e?' – '+fmt(f.e):' (ongoing)'}${f.h?'<div class="note">Helped: '+esc(f.h)+'</div>':''}</span><b>${diff(f.s,f.e||t)+1} d${f.p!=null?' · '+f.p+'/10':''}</b></div>`).join(''):'<p class="note">No flares logged.</p>'}</div></div>
+  ${(()=>{const N=L.filter(([,d])=>d.note||d.trig).slice(-8);return N.length?`<div class="card" style="margin-bottom:12px"><h2>Recent notes</h2>${N.map(([k,d])=>`<div class="kv"><span>${fmt(k)}</span><span style="flex:1;text-align:right">${esc(d.note)}${d.trig?' <span class="note">(triggers: '+esc(d.trig)+')</span>':''}</span></div>`).join('')}</div>`:''})()}
+  `:'<div class="empty">No days logged in this period yet.</div>'}
+  <div class="card"><h2>My questions</h2>${DB.qs?'<div style="white-space:pre-wrap;font-size:14px">'+esc(DB.qs)+'</div>':'<p class="note">Add questions under Care.</p>'}</div>
+  <p class="note" style="text-align:center;margin:12px 0 0">Self-reported by the patient with TidyMind Endo Tracker. Not a diagnosis.</p>`;
+}
+
+/* ---------- settings ---------- */
+function renderSettings(){const s=DB.settings;$('stName').value=s.name||'';$('stDx').value=s.dx||'';$('stCyc').value=s.cyc||28;$('stPer').value=s.per||5}
+function saveSettings(){Object.assign(DB.settings,{name:$('stName').value.trim(),dx:$('stDx').value,cyc:+$('stCyc').value||28,per:+$('stPer').value||5});save();toast('Saved ✓')}
+function exportData(){const b=new Blob([JSON.stringify(DB,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='endo-tracker-backup-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.settings||!d.days)throw 0;DB=Object.assign(blank(),d);save();toast('Backup restored ✓');go('today')}catch(x){toast('That file is not an Endo Tracker backup')}};r.readAsText(f);e.target.value=''}
+function wipe(){if(prompt('Type ERASE to delete all data on this device')==='ERASE'){DB=blank();save();toast('All data erased');go('today')}}
+
+/* ---------- start ---------- */
+if(location.hash.startsWith('#demo')){
+  const md=(a,b)=>((a%b)+b)%b;const t=today();DB=blank();Object.assign(DB.settings,{name:'Maya R.',dx:'Suspected endometriosis',cyc:29,per:5});
+  DB.meds=[{id:'m1',n:'Ibuprofen',d:'400 mg',t:'Pain relief'},{id:'m2',n:'Progestin pill',d:'',t:'Hormonal'},{id:'m3',n:'Magnesium',d:'',t:'Supplement'}];
+  const starts=[-84,-55,-26];const S=['Fatigue','Bloating (endo belly)','Nausea','Painful bowel movements','Back pain','Brain fog','Low mood','Headache / migraine','Pain during/after sex','Painful urination'];
+  for(let i=-89;i<=0;i++){const k=addDays(t,i);let cd=null;starts.forEach(s=>{if(i>=s)cd=i-s});const per=cd!=null&&cd<5;const pre=starts.some(s=>s-i>=1&&s-i<=3)||(i>-3);
+    if(md(i*7,5)===3&&!per&&!pre)continue;
+    let p=per?[8,7,5,3,2][cd]:pre?5+md(i*3,2):1+md(i*13,4);if(i===-40||i===-41)p=7;if(i===0)p=6;
+    const sx={};S.forEach((x,j)=>{const v=md(i*(j+3),7);if(per&&j<5)sx[x]=Math.min(3,1+(v%3));else if(v===0||(pre&&j<3))sx[x]=1+(v%2)});
+    const loc={pelvis:per?3:pre?2:1};if(per||pre){loc.lowerL=per?2:1;loc.lowerBack=per?2:1}if(per&&cd<2){loc.bowel=2;loc.thighL=1}
+    DB.days[k]={pain:p,loc,pt:per?['Cramping','Stabbing']:pre?['Aching','Pressure']:['Aching'],sx,flow:per?['heavy','vheavy','med','light','spot'][cd]:'',clots:per&&cd<2,sp:per?2:pre?3:4,sleep:per?5.5:7,mood:per?'Low':'Okay',meds:p>=5?['Ibuprofen 400 mg','Progestin pill']:['Progestin pill','Magnesium'],relief:p>=5?(per?1:2):null,helped:p>=5?['Heat pad','Rest']:[],impact:per&&cd<2?['Stayed in bed','Cancelled plans']:p>=7?['Left early']:[],trig:i===-40?'long shift, dairy':'',note:i===-40?'Sharp left-side pain mid-cycle, lasted 2 days':i===-26?'Pain woke me up at 4am':''};
+  }
+  DB.days[t]={pain:6,loc:{pelvis:2,lowerL:2,lowerBack:1},pt:['Cramping','Pulling'],sx:{'Bloating (endo belly)':3,'Fatigue':2,'Nausea':1,'Back pain':1},flow:'',sp:2,sleep:6,mood:'Okay',meds:['Ibuprofen 400 mg'],relief:2,helped:['Heat pad','Rest'],impact:['Cancelled plans'],trig:'',note:''};
+  DB.flares=[{id:'f1',s:addDays(t,-41),e:addDays(t,-39),p:7,h:'Heat pad, rest, ibuprofen',c:'Mid-cycle',n:''},{id:'f2',s:addDays(t,-27),e:addDays(t,-24),p:8,h:'Rest, bath',c:'Period',n:''},{id:'f3',s:addDays(t,-1),e:'',p:6,h:'Heat pad',c:'Before period',n:''}];
+  DB.appts=[{id:'a1',d:addDays(t,-60),t:'Appointment',w:'Dr. Lee, gynecology',n:'Started progestin pill, track for 3 months'},{id:'a2',d:addDays(t,-30),t:'Scan / test',w:'Pelvic ultrasound',n:'Results at next visit'}];
+  DB.qs='Could this be endometriosis or adenomyosis?\nWhat are my options if the pill isn’t helping?\nShould I see an endometriosis specialist?';
+  save=function(){};
+  const tab=location.hash.slice(6)||'today';go(tab);
+}else{
+  if(NOSTORE)storeWarn();
+  go('today');
+}
+</script>
+<script src="../pwa.js"></script>
+</body>
+</html>
