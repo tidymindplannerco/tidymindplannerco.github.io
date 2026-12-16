@@ -1,5 +1,5 @@
 // Chair Yoga offline cache
-const CACHE = "chairyoga-1.0.0-f4f8f03d";
+const CACHE = "chairyoga-1.1.0-6f4fc1b5";
 const ASSETS = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "atkinson-hyperlegible-latin-700-normal.woff2", "fraunces-latin-700-normal.woff2", "atkinson-hyperlegible-latin-400-normal.woff2"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
