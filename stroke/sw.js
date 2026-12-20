@@ -1,5 +1,5 @@
 // Back Relief offline cache
-const CACHE = "stroke-1.0.0-21a1f259";
+const CACHE = "stroke-1.0.0-fd67ed4f";
 const ASSETS = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "atkinson-hyperlegible-latin-700-normal.woff2", "fraunces-latin-700-normal.woff2", "atkinson-hyperlegible-latin-400-normal.woff2"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
